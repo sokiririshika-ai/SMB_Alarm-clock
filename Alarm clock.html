@@ -1,0 +1,1648 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WakeUp! — Funny Alarm Clock</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+    --bg: #080d20;
+    --panel: rgba(21,29,58,.78);
+    --panel2: #151e3b;
+    --text: #f4f5ff;
+    --muted: #929cbd;
+    --purple: #a78bfa;
+    --pink: #f472b6;
+    --blue: #60a5fa;
+    --border: rgba(255,255,255,.09);
+    --shadow: 0 15px 45px rgba(0,0,0,.22);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: .3s;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+    radial-gradient(circle at 10% 5%,rgba(124,58,237,.17),transparent 35%),
+    radial-gradient(circle at 90% 35%,rgba(59,130,246,.12),transparent 35%),
+    radial-gradient(circle at 50% 100%,rgba(236,72,153,.09),transparent 40%);
+    pointer-events: none;
+    z-index: -1;
+}
+
+body.light {
+    --bg: #edf0fc;
+    --panel: rgba(255,255,255,.85);
+    --panel2: #fff;
+    --text: #18213d;
+    --muted: #68738f;
+    --border: rgba(20,30,70,.12);
+    --shadow: 0 15px 40px rgba(50,60,100,.09);
+}
+
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+
+.container {
+    max-width: 1250px;
+    margin: auto;
+    padding: 25px 25px 55px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.logo span { color: var(--purple); }
+
+.logo small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 3px;
+}
+
+.header-right { display: flex; gap: 12px; }
+
+.icon-btn {
+    width: 43px;
+    height: 43px;
+    border-radius: 13px;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    font-size: 19px;
+}
+
+.hero {
+    text-align: center;
+    padding: 35px 15px 30px;
+}
+
+.greeting {
+    color: var(--purple);
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+.clock {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(58px, 11vw, 112px);
+    font-weight: 700;
+    letter-spacing: -7px;
+    margin: 15px 0 5px;
+    background: linear-gradient(110deg,#fff,#c4b5fd,#93c5fd);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 45px rgba(167,139,250,.15);
+}
+
+body.light .clock {
+    background: linear-gradient(110deg,#4338ca,#9333ea,#2563eb);
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+.clock-meta {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 20px;
+}
+
+.format-btn {
+    padding: 8px 18px;
+    border-radius: 30px;
+    color: var(--purple);
+    border: 1px solid rgba(167,139,250,.35);
+    background: rgba(167,139,250,.09);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.section-title {
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 17px;
+}
+
+.section-title span {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+    margin-left: 8px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1.25fr .75fr;
+    gap: 22px;
+    margin-bottom: 23px;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 23px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(18px);
+    min-width: 0;
+}
+
+.card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+
+.card-heading h2 {
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.card-heading p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+.tag {
+    background: rgba(167,139,250,.13);
+    color: var(--purple);
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+}
+
+label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+}
+
+.input {
+    width: 100%;
+    padding: 13px;
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    outline: none;
+    border-radius: 12px;
+    transition: .2s;
+}
+
+.input:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(167,139,250,.1);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.field { min-width: 0; }
+
+.sound-field { margin-bottom: 17px; }
+
+.days {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.day {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.day.active {
+    background: var(--purple);
+    color: #17102e;
+    border-color: var(--purple);
+}
+
+.primary-btn {
+    border: none;
+    border-radius: 12px;
+    padding: 13px 20px;
+    width: 100%;
+    color: white;
+    background: linear-gradient(110deg,#7c3aed,#a855f7,#ec4899);
+    font-weight: 700;
+    transition: .2s;
+}
+
+.primary-btn:hover { transform: translateY(-2px); filter: brightness(1.12); }
+
+.secondary-btn {
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 15px;
+    font-size: 12px;
+}
+
+.danger-btn { color: #fb7185; }
+
+.alarm-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.alarm-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    border-radius: 15px;
+    animation: appear .3s ease;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.alarm-time {
+    font-family: 'Space Mono',monospace;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.alarm-info { min-width: 0; }
+
+.alarm-info p {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 5px;
+    overflow-wrap: anywhere;
+}
+
+.alarm-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.small-btn {
+    background: transparent;
+    color: var(--muted);
+    border: 0;
+    font-size: 16px;
+    padding: 5px;
+}
+
+.small-btn:hover { color: var(--purple); }
+
+.switch {
+    width: 42px;
+    height: 23px;
+    background: #47516d;
+    border-radius: 20px;
+    position: relative;
+    border: none;
+    transition: .2s;
+    flex-shrink: 0;
+}
+
+.switch::after {
+    content: "";
+    width: 17px;
+    height: 17px;
+    background: white;
+    border-radius: 50%;
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    transition: .2s;
+}
+
+.switch.on { background: #9b6cff; }
+.switch.on::after { left: 22px; }
+
+.empty {
+    text-align: center;
+    padding: 30px 10px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.empty div { font-size: 32px; margin-bottom: 10px; }
+
+.next-box {
+    background: linear-gradient(130deg,rgba(124,58,237,.2),rgba(59,130,246,.12));
+    border: 1px solid rgba(167,139,250,.2);
+    padding: 22px;
+    border-radius: 18px;
+    height: 100%;
+}
+
+.next-box .big {
+    font-size: 27px;
+    font-weight: 700;
+    margin: 17px 0 5px;
+}
+
+.countdown {
+    font-family: 'Space Mono',monospace;
+    color: var(--purple);
+    font-size: 17px;
+    margin-top: 12px;
+}
+
+.next-label { font-size: 12px; color: var(--muted); }
+
+.tools-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.tool-icon { font-size: 25px; margin-bottom: 12px; }
+
+.tool-card h3 { font-size: 16px; margin-bottom: 6px; }
+.tool-card p { font-size: 11px; color: var(--muted); }
+
+.tool-display {
+    font-family: 'Space Mono',monospace;
+    font-size: 29px;
+    margin: 20px 0;
+    color: var(--purple);
+}
+
+.tool-buttons { display: flex; gap: 8px; }
+.tool-buttons button { flex: 1; }
+
+.quote {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.6;
+    margin: 15px 0;
+}
+
+.quote-author { color: var(--muted); font-size: 12px; }
+
+.history-list {
+    max-height: 190px;
+    overflow-y: auto;
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+}
+
+.history-item span:last-child { color: var(--muted); }
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 35px;
+    line-height: 2;
+}
+
+/* Alarm overlay */
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5,8,22,.96);
+    backdrop-filter: blur(20px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.overlay.show { display: flex; }
+
+.ringing-content {
+    text-align: center;
+    max-width: 520px;
+    width: 100%;
+    animation: appear .4s ease;
+}
+
+.ring-emoji {
+    font-size: 90px;
+    animation: shake .5s infinite alternate;
+}
+
+@keyframes shake {
+    from { transform: rotate(-12deg); }
+    to { transform: rotate(12deg); }
+}
+
+.ringing-content h1 {
+    font-size: clamp(30px,7vw,55px);
+    margin: 20px 0 10px;
+    background: linear-gradient(90deg,#c4b5fd,#f9a8d4);
+    color: transparent;
+    background-clip: text;
+}
+
+.ringing-content p {
+    color: #b9c0d8;
+    line-height: 1.6;
+}
+
+.ring-time {
+    font-family: 'Space Mono',monospace;
+    font-size: 42px;
+    margin: 20px 0;
+}
+
+.ring-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.ring-buttons button {
+    flex: 1;
+    padding: 15px;
+    border-radius: 13px;
+    border: none;
+    font-weight: 700;
+}
+
+.stop-btn { background: #fb7185; color: white; }
+.snooze-btn { background: #a78bfa; color: #17102e; }
+
+.toast {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translate(-50%,100px);
+    background: #202a49;
+    color: white;
+    padding: 13px 22px;
+    border-radius: 12px;
+    font-size: 13px;
+    z-index: 200;
+    transition: .3s;
+    box-shadow: var(--shadow);
+    max-width: 90%;
+    text-align: center;
+}
+
+.toast.show { transform: translate(-50%,0); }
+
+.pulse {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+    margin-right: 6px;
+    box-shadow: 0 0 10px #4ade80;
+}
+
+@media(max-width:800px) {
+    .grid { grid-template-columns: 1fr; }
+    .tools-grid { grid-template-columns: repeat(2,1fr); }
+}
+
+@media(max-width:520px) {
+    .container { padding: 18px 13px 35px; }
+    .hero { padding: 30px 5px; }
+    .clock { letter-spacing: -4px; }
+    .card { padding: 18px; border-radius: 18px; }
+    .tools-grid { grid-template-columns: 1fr; }
+    .form-grid { gap: 8px; }
+    .alarm-time { font-size: 17px; }
+    .ring-buttons { flex-direction: column; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <div class="logo">Wake<span>Up!</span>
+        <small>YOUR PERSONAL WAKE-UP PARTNER</small>
+    </div>
+    <div class="header-right">
+        <button class="icon-btn" id="themeBtn" title="Toggle theme">☀️</button>
+        <button class="icon-btn" id="soundToggle" title="Sound">🔊</button>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="greeting">✦ A NEW DAY, A NEW CHANCE ✦</div>
+    <div class="clock" id="clock">00:00:00</div>
+    <div class="clock-meta" id="dateDisplay"></div>
+    <button class="format-btn" id="formatBtn">12 HOUR FORMAT ↔</button>
+</section>
+
+<div class="grid">
+
+    <section class="card">
+        <div class="card-heading">
+            <div>
+                <h2>⏰ Set Your Alarm</h2>
+                <p>Don't let your dreams oversleep.</p>
+            </div>
+            <span class="tag">NEW ALARM</span>
+        </div>
+
+        <form id="alarmForm">
+            <div class="form-grid">
+                <div class="field">
+                    <label>HOUR</label>
+                    <select class="input" id="hours"></select>
+                </div>
+                <div class="field">
+                    <label>MINUTE</label>
+                    <select class="input" id="minutes"></select>
+                </div>
+                <div class="field">
+                    <label>PERIOD</label>
+                    <select class="input" id="period">
+                        <option>AM</option>
+                        <option>PM</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="field" style="margin-bottom:17px">
+                <label>ALARM LABEL</label>
+                <input class="input" id="alarmLabel" maxlength="40"
+                placeholder="e.g. Wake up, sleepyhead!">
+            </div>
+
+            <div class="sound-field">
+                <label>CHOOSE ALARM SOUND</label>
+                <select class="input" id="alarmSound">
+                    <option value="classic">Classic Alarm</option>
+                    <option value="beep">Digital Beep</option>
+                    <option value="gentle">Gentle Morning</option>
+                    <option value="funny">Funny Alarm</option>
+                    <option value="melody">Soft Melody</option>
+                </select>
+            </div>
+
+            <label>REPEAT ON</label>
+            <div class="days" id="days">
+                <button type="button" class="day" data-day="1">M</button>
+                <button type="button" class="day" data-day="2">T</button>
+                <button type="button" class="day" data-day="3">W</button>
+                <button type="button" class="day" data-day="4">T</button>
+                <button type="button" class="day" data-day="5">F</button>
+                <button type="button" class="day" data-day="6">S</button>
+                <button type="button" class="day" data-day="0">S</button>
+            </div>
+
+            <button type="submit" class="primary-btn" id="saveAlarm">
+                + SAVE ALARM
+            </button>
+            <button type="button" class="secondary-btn" id="cancelEdit"
+            style="display:none;width:100%;margin-top:10px">
+                Cancel Editing
+            </button>
+        </form>
+    </section>
+
+    <section class="card">
+        <div class="card-heading">
+            <div>
+                <h2>🚀 Next Alarm</h2>
+                <p>Your next wake-up mission.</p>
+            </div>
+            <span class="tag">UP NEXT</span>
+        </div>
+
+        <div class="next-box">
+            <div class="next-label">YOUR NEXT ALARM</div>
+            <div class="big" id="nextTime">No alarms set</div>
+            <div class="next-label" id="nextName">Add an alarm to get started!</div>
+            <div class="countdown" id="nextCountdown">--:--:--</div>
+        </div>
+    </section>
+
+</div>
+
+<section class="card" style="margin-bottom:24px">
+    <div class="card-heading">
+        <div>
+            <h2>🔔 Your Alarms</h2>
+            <p>Manage your wake-up schedule.</p>
+        </div>
+        <button class="secondary-btn danger-btn" id="clearAlarms">
+            Clear All
+        </button>
+    </div>
+    <div class="alarm-list" id="alarmList"></div>
+</section>
+
+<h2 class="section-title">⚡ Your Productivity Zone
+    <span>More than just an alarm</span>
+</h2>
+
+<div class="tools-grid">
+
+    <section class="card tool-card">
+        <div class="tool-icon">⏱️</div>
+        <h3>Stopwatch</h3>
+        <p>Every second counts!</p>
+        <div class="tool-display" id="stopwatchDisplay">00:00.00</div>
+        <div class="tool-buttons">
+            <button class="secondary-btn" id="swStart">Start</button>
+            <button class="secondary-btn" id="swReset">Reset</button>
+        </div>
+    </section>
+
+    <section class="card tool-card">
+        <div class="tool-icon">⌛</div>
+        <h3>Countdown Timer</h3>
+        <p>Set your own countdown.</p>
+        <div style="display:flex;gap:7px;margin-top:18px">
+            <input class="input" type="number" id="timerMinutes"
+            placeholder="Min" min="0" max="999">
+            <input class="input" type="number" id="timerSeconds"
+            placeholder="Sec" min="0" max="59">
+        </div>
+        <div class="tool-display" id="timerDisplay">00:00</div>
+        <div class="tool-buttons">
+            <button class="secondary-btn" id="timerStart">Start</button>
+            <button class="secondary-btn" id="timerReset">Reset</button>
+        </div>
+    </section>
+
+    <section class="card tool-card">
+        <div class="tool-icon">💡</div>
+        <h3>Daily Motivation</h3>
+        <p>A little motivation for your day.</p>
+        <div class="quote" id="quote">"Your future is created by what you do today."</div>
+        <div class="quote-author" id="quoteAuthor">— Unknown</div>
+        <button class="secondary-btn" id="newQuote"
+        style="width:100%;margin-top:20px">New Quote ✨</button>
+    </section>
+
+</div>
+
+<section class="card">
+    <div class="card-heading">
+        <div>
+            <h2>📜 Alarm History</h2>
+            <p>Your previous wake-up records.</p>
+        </div>
+        <button class="secondary-btn" id="clearHistory">Clear History</button>
+    </div>
+    <div class="history-list" id="historyList"></div>
+</section>
+
+<footer>
+    WAKEUP! © 2026 · MADE FOR PROFESSIONAL SLEEPERS 😴<br>
+    Your browser must remain open and active for alarms to ring reliably.
+</footer>
+
+</div>
+
+<!-- Alarm Ringing Screen -->
+
+<div class="overlay" id="ringOverlay">
+    <div class="ringing-content">
+        <div class="ring-emoji">⏰</div>
+        <h1>WAKE UP!!!</h1>
+        <p id="funnyMessage">Your bed is not your office!</p>
+        <div class="ring-time" id="ringTime">00:00</div>
+        <p id="ringLabel">Time to conquer the day!</p>
+        <div class="ring-buttons">
+            <button class="snooze-btn" id="snoozeBtn">😴 SNOOZE 5 MIN</button>
+            <button class="stop-btn" id="stopBtn">✋ STOP ALARM</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==========================================
+// WAKEUP! - FUNNY ALARM CLOCK
+// ==========================================
+
+const $ = id => document.getElementById(id);
+
+const messages = [
+    "Wake up! Your bed is not your office! 😂",
+    "Rise and shine! Laziness is not a superpower!",
+    "Your dreams are waiting, but not your alarm!",
+    "Hello sleepyhead! Time to conquer the day!",
+    "BREAKING NEWS: You are officially late for life!",
+    "Your pillow misses you already. But GO!",
+    "Even your alarm clock is tired of waiting!",
+    "Wake up! The world won't conquer itself!",
+    "Stop dreaming about success. Start working for it!",
+    "Five more minutes? That's what you said yesterday!"
+];
+
+const quotes = [
+    ["Your future is created by what you do today.", "Robert Kiyosaki"],
+    ["Believe you can and you're halfway there.", "Theodore Roosevelt"],
+    ["Great things never come from comfort zones.", "Unknown"],
+    ["Dream big. Start small. Act now.", "Robin Sharma"],
+    ["Every morning is a fresh beginning.", "Unknown"],
+    ["Success is the sum of small efforts repeated daily.", "Robert Collier"],
+    ["Don't watch the clock; do what it does. Keep going.", "Sam Levenson"],
+    ["Your only limit is your mind.", "Unknown"]
+];
+
+let alarms = JSON.parse(localStorage.getItem('wakeAlarms') || '[]');
+let history = JSON.parse(localStorage.getItem('wakeHistory') || '[]');
+let settings = JSON.parse(localStorage.getItem('wakeSettings') || '{}');
+
+let is24Hour = !!settings.is24Hour;
+let soundEnabled = settings.soundEnabled !== false;
+let editingId = null;
+let ringingAlarm = null;
+let snoozeUntil = null;
+let firedKeys = new Set();
+
+let audioContext = null;
+let audioTimer = null;
+let activeOscillators = [];
+let soundPatternIndex = 0;
+
+// ==========================================
+// STORAGE
+// ==========================================
+
+function saveAlarms() {
+    localStorage.setItem('wakeAlarms', JSON.stringify(alarms));
+    renderAlarms();
+    updateNextAlarm();
+}
+
+function saveSettings() {
+    localStorage.setItem('wakeSettings', JSON.stringify({
+        is24Hour, soundEnabled
+    }));
+}
+
+// ==========================================
+// CLOCK
+// ==========================================
+
+function updateClock() {
+    const now = new Date();
+
+    $('clock').textContent = now.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: !is24Hour
+    });
+
+    $('dateDisplay').textContent = now.toLocaleDateString('en-US', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+    });
+}
+
+$('formatBtn').addEventListener('click', () => {
+    is24Hour = !is24Hour;
+    $('formatBtn').textContent = is24Hour
+        ? '24 HOUR FORMAT ↔' : '12 HOUR FORMAT ↔';
+    saveSettings();
+    updateClock();
+});
+
+// ==========================================
+// INITIALIZE TIME INPUTS
+// ==========================================
+
+for (let i = 1; i <= 12; i++) {
+    $('hours').add(new Option(String(i).padStart(2,'0'), i));
+}
+
+for (let i = 0; i < 60; i++) {
+    $('minutes').add(new Option(String(i).padStart(2,'0'), i));
+}
+
+function setCurrentTime() {
+    const now = new Date();
+    let hour = now.getHours();
+
+    $('hours').value = hour % 12 || 12;
+    $('minutes').value = now.getMinutes();
+    $('period').value = hour >= 12 ? 'PM' : 'AM';
+}
+
+setCurrentTime();
+
+// ==========================================
+// WEEKDAY SELECTION
+// ==========================================
+
+$('days').addEventListener('click', e => {
+    const btn = e.target.closest('.day');
+    if (btn) btn.classList.toggle('active');
+});
+
+function getSelectedDays() {
+    return [...document.querySelectorAll('.day.active')]
+        .map(btn => Number(btn.dataset.day));
+}
+
+function setSelectedDays(days) {
+    document.querySelectorAll('.day').forEach(btn => {
+        btn.classList.toggle('active',
+            days.includes(Number(btn.dataset.day)));
+    });
+}
+
+// ==========================================
+// ALARM MANAGEMENT
+// ==========================================
+
+$('alarmForm').addEventListener('submit', e => {
+    e.preventDefault();
+
+    const hour = Number($('hours').value);
+    const minute = Number($('minutes').value);
+    const period = $('period').value;
+
+    let actualHour = hour % 12;
+    if (period === 'PM') actualHour += 12;
+
+    const days = getSelectedDays();
+
+    const alarm = {
+        id: editingId || Date.now().toString(),
+        hour: actualHour,
+        minute,
+        label: $('alarmLabel').value.trim() || 'Wake Up!',
+        sound: $('alarmSound').value,
+        days,
+        enabled: true
+    };
+
+    const duplicate = alarms.find(a =>
+        a.id !== editingId &&
+        a.hour === alarm.hour &&
+        a.minute === alarm.minute &&
+        JSON.stringify([...a.days].sort()) ===
+        JSON.stringify([...days].sort())
+    );
+
+    if (duplicate) {
+        showToast('An alarm with the same time and repeat days already exists!');
+        return;
+    }
+
+    if (editingId) {
+        alarms = alarms.map(a => a.id === editingId ? alarm : a);
+        showToast('Alarm updated successfully! ✨');
+    } else {
+        alarms.push(alarm);
+        showToast('Your alarm has been saved! 🔔');
+    }
+
+    editingId = null;
+    $('alarmForm').reset();
+    setSelectedDays([]);
+    setCurrentTime();
+    $('saveAlarm').textContent = '+ SAVE ALARM';
+    $('cancelEdit').style.display = 'none';
+
+    saveAlarms();
+});
+
+$('cancelEdit').addEventListener('click', resetForm);
+
+function resetForm() {
+    editingId = null;
+    $('alarmForm').reset();
+    setSelectedDays([]);
+    setCurrentTime();
+    $('saveAlarm').textContent = '+ SAVE ALARM';
+    $('cancelEdit').style.display = 'none';
+}
+
+function editAlarm(id) {
+    const a = alarms.find(x => x.id === id);
+    if (!a) return;
+
+    editingId = id;
+
+    let hour = a.hour % 12 || 12;
+
+    $('hours').value = hour;
+    $('minutes').value = a.minute;
+    $('period').value = a.hour >= 12 ? 'PM' : 'AM';
+    $('alarmLabel').value = a.label;
+    $('alarmSound').value = a.sound;
+
+    setSelectedDays(a.days);
+
+    $('saveAlarm').textContent = 'UPDATE ALARM';
+    $('cancelEdit').style.display = 'block';
+
+    $('alarmForm').scrollIntoView({behavior:'smooth'});
+}
+
+function deleteAlarm(id) {
+    if (!confirm('Are you sure you want to delete this alarm?')) return;
+
+    alarms = alarms.filter(a => a.id !== id);
+    saveAlarms();
+    showToast('Alarm deleted!');
+}
+
+function toggleAlarm(id) {
+    alarms = alarms.map(a => a.id === id
+        ? {...a, enabled: !a.enabled} : a);
+
+    saveAlarms();
+}
+
+function displayTime(hour, minute) {
+    const d = new Date();
+    d.setHours(hour, minute, 0, 0);
+
+    return d.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: !is24Hour
+    });
+}
+
+function renderAlarms() {
+    const list = $('alarmList');
+
+    if (!alarms.length) {
+        list.innerHTML = `
+        <div class="empty">
+            <div>🌙</div>
+            No alarms yet. Add your first alarm!
+        </div>`;
+        return;
+    }
+
+    list.innerHTML = alarms.map(a => `
+        <div class="alarm-item">
+            <div class="alarm-info">
+                <div class="alarm-time">
+                    ${displayTime(a.hour,a.minute)}
+                </div>
+                <p>${escapeHTML(a.label)} ·
+                ${a.days.length
+                    ? a.days.map(d => ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d]).join(', ')
+                    : 'Once daily check'}
+                </p>
+                <p>${soundNames[a.sound] || 'Alarm sound'}</p>
+            </div>
+            <div class="alarm-actions">
+                <button class="small-btn" data-action="edit" data-id="${a.id}" title="Edit">✏️</button>
+                <button class="small-btn" data-action="delete" data-id="${a.id}" title="Delete">🗑️</button>
+                <button class="switch ${a.enabled?'on':''}"
+                data-action="toggle" data-id="${a.id}"
+                aria-label="Toggle alarm"></button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function escapeHTML(str) {
+    return String(str).replace(/[&<>"']/g, char => ({
+        '&':'&amp;', '<':'&lt;', '>':'&gt;',
+        '"':'&quot;', "'":'&#39;'
+    })[char]);
+}
+
+const soundNames = {
+    classic:'Classic Alarm',
+    beep:'Digital Beep',
+    gentle:'Gentle Morning',
+    funny:'Funny Alarm',
+    melody:'Soft Melody'
+};
+
+$('alarmList').addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+
+    const id = btn.dataset.id;
+
+    if (btn.dataset.action === 'edit') editAlarm(id);
+    if (btn.dataset.action === 'delete') deleteAlarm(id);
+    if (btn.dataset.action === 'toggle') toggleAlarm(id);
+});
+
+$('clearAlarms').addEventListener('click', () => {
+    if (!alarms.length) {
+        showToast('No alarms to clear!');
+        return;
+    }
+
+    if (confirm('Delete ALL saved alarms?')) {
+        alarms = [];
+        resetForm();
+        saveAlarms();
+        showToast('All alarms cleared!');
+    }
+});
+
+// ==========================================
+// NEXT ALARM AND COUNTDOWN
+// ==========================================
+
+function getNextOccurrence(alarm) {
+    const now = new Date();
+
+    for (let offset = 0; offset <= 7; offset++) {
+        const date = new Date(now);
+        date.setDate(now.getDate() + offset);
+        date.setHours(alarm.hour, alarm.minute, 0, 0);
+
+        const validDay = alarm.days.length === 0 ||
+            alarm.days.includes(date.getDay());
+
+        if (validDay && date > now) return date;
+    }
+
+    return null;
+}
+
+function updateNextAlarm() {
+    const enabled = alarms.filter(a => a.enabled);
+
+    const upcoming = enabled.map(a => ({
+        alarm:a,
+        date:getNextOccurrence(a)
+    })).filter(x => x.date)
+      .sort((a,b) => a.date-b.date);
+
+    if (!upcoming.length) {
+        $('nextTime').textContent = 'No alarms set';
+        $('nextName').textContent = 'Add an alarm to get started!';
+        $('nextCountdown').textContent = '--:--:--';
+        return;
+    }
+
+    const next = upcoming[0];
+
+    $('nextTime').textContent = displayTime(
+        next.date.getHours(), next.date.getMinutes()
+    );
+
+    $('nextName').textContent = next.alarm.label;
+
+    let diff = Math.max(0, next.date - Date.now());
+
+    const h = Math.floor(diff/3600000);
+    const m = Math.floor((diff%3600000)/60000);
+    const s = Math.floor((diff%60000)/1000);
+
+    $('nextCountdown').textContent =
+        `IN ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+// ==========================================
+// ALARM CHECKING
+// ==========================================
+
+function checkAlarms() {
+    const now = new Date();
+
+    // Check snoozed alarm first.
+    if (snoozeUntil && Date.now() >= snoozeUntil) {
+        const alarm = ringingAlarm;
+        snoozeUntil = null;
+
+        if (alarm) ringAlarm(alarm, true);
+        return;
+    }
+
+    if (ringingAlarm) return;
+
+    const today = now.getDay();
+    const key = [
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate(),
+        now.getHours(),
+        now.getMinutes()
+    ].join('-');
+
+    alarms.forEach(alarm => {
+        if (!alarm.enabled) return;
+
+        const matches =
+            alarm.hour === now.getHours() &&
+            alarm.minute === now.getMinutes();
+
+        const validDay = !alarm.days.length ||
+            alarm.days.includes(today);
+
+        if (matches && validDay && !firedKeys.has(alarm.id + key)) {
+            firedKeys.add(alarm.id + key);
+            ringAlarm(alarm);
+        }
+    });
+}
+
+// ==========================================
+// ALARM SOUND - WEB AUDIO API
+// ==========================================
+
+function getAudioContext() {
+    if (!audioContext) {
+        const Audio = window.AudioContext ||
+            window.webkitAudioContext;
+
+        if (!Audio) {
+            showToast('Web Audio is not supported in this browser.');
+            return null;
+        }
+
+        audioContext = new Audio();
+    }
+
+    if (audioContext.state === 'suspended') {
+        audioContext.resume();
+    }
+
+    return audioContext;
+}
+
+function playTone(frequency, duration, volume=.12, type='sine') {
+    const ctx = getAudioContext();
+    if (!ctx || !soundEnabled) return;
+
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    oscillator.type = type;
+    oscillator.frequency.value = frequency;
+
+    gain.gain.setValueAtTime(volume,ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+        .001, ctx.currentTime + duration
+    );
+
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+
+    oscillator.start();
+    oscillator.stop(ctx.currentTime + duration);
+
+    activeOscillators.push(oscillator);
+
+    oscillator.onended = () => {
+        activeOscillators = activeOscillators.filter(o => o !== oscillator);
+    };
+}
+
+function playAlarmSound(type) {
+    stopSound();
+
+    if (!soundEnabled) return;
+
+    soundPatternIndex = 0;
+
+    const patterns = {
+        classic: [
+            [880,.35],[660,.35],[880,.35],[660,.35]
+        ],
+        beep: [
+            [1200,.18],[1200,.18],[850,.18],[1200,.18]
+        ],
+        gentle: [
+            [523,.4],[659,.4],[784,.5],[659,.4]
+        ],
+        funny: [
+            [440,.2],[660,.2],[880,.2],[440,.2],[880,.3]
+        ],
+        melody: [
+            [523,.35],[587,.35],[659,.35],[784,.5],[659,.35]
+        ]
+    };
+
+    const pattern = patterns[type] || patterns.classic;
+
+    function nextNote() {
+        if (!ringingAlarm || !soundEnabled) return;
+
+        const note = pattern[soundPatternIndex % pattern.length];
+
+        playTone(
+            note[0],
+            note[1],
+            .12,
+            type === 'beep' ? 'square' : 'sine'
+        );
+
+        soundPatternIndex++;
+    }
+
+    nextNote();
+    audioTimer = setInterval(nextNote, 450);
+}
+
+function stopSound() {
+    clearInterval(audioTimer);
+    audioTimer = null;
+
+    activeOscillators.forEach(o => {
+        try { o.stop(); } catch(e) {}
+    });
+
+    activeOscillators = [];
+}
+
+// ==========================================
+// RINGING
+// ==========================================
+
+function ringAlarm(alarm, isSnooze=false) {
+    if (!alarm) return;
+
+    stopSound();
+
+    ringingAlarm = alarm;
+    snoozeUntil = null;
+
+    $('funnyMessage').textContent =
+        messages[Math.floor(Math.random()*messages.length)];
+
+    $('ringLabel').textContent = alarm.label;
+
+    $('ringTime').textContent = displayTime(
+        new Date().getHours(),
+        new Date().getMinutes()
+    );
+
+    $('ringOverlay').classList.add('show');
+
+    playAlarmSound(alarm.sound);
+
+    if (!isSnooze) {
+        history.unshift({
+            label:alarm.label,
+            time:new Date().toLocaleString(),
+            status:'Rang'
+        });
+
+        history = history.slice(0,50);
+        saveHistory();
+    }
+}
+
+function dismissAlarm() {
+    stopSound();
+
+    ringingAlarm = null;
+    snoozeUntil = null;
+
+    $('ringOverlay').classList.remove('show');
+}
+
+$('stopBtn').addEventListener('click', dismissAlarm);
+
+$('snoozeBtn').addEventListener('click', () => {
+    if (!ringingAlarm) return;
+
+    snoozeUntil = Date.now() + 5*60*1000;
+
+    stopSound();
+
+    $('ringOverlay').classList.remove('show');
+
+    showToast('😴 Snoozed! See you in 5 minutes.');
+});
+
+// ==========================================
+// ALARM HISTORY
+// ==========================================
+
+function saveHistory() {
+    localStorage.setItem('wakeHistory',JSON.stringify(history));
+    renderHistory();
+}
+
+function renderHistory() {
+    const list = $('historyList');
+
+    if (!history.length) {
+        list.innerHTML = '<div class="empty">No alarm history yet.</div>';
+        return;
+    }
+
+    list.innerHTML = history.map(h => `
+        <div class="history-item">
+            <span>🔔 ${escapeHTML(h.label)}</span>
+            <span>${escapeHTML(h.time)}</span>
+        </div>
+    `).join('');
+}
+
+$('clearHistory').addEventListener('click', () => {
+    if (!history.length) return showToast('History is already empty!');
+
+    if (confirm('Clear your alarm history?')) {
+        history = [];
+        saveHistory();
+        showToast('History cleared!');
+    }
+});
+
+// ==========================================
+// STOPWATCH
+// ==========================================
+
+let stopwatchRunning = false;
+let stopwatchStart = 0;
+let stopwatchElapsed = 0;
+let stopwatchInterval = null;
+
+function formatStopwatch(ms) {
+    const centiseconds = Math.floor(ms/10)%100;
+    const seconds = Math.floor(ms/1000)%60;
+    const minutes = Math.floor(ms/60000)%60;
+    const hours = Math.floor(ms/3600000);
+
+    return hours
+        ? `${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`
+        : `${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}.${String(centiseconds).padStart(2,'0')}`;
+}
+
+function updateStopwatch() {
+    const ms = stopwatchElapsed + (Date.now()-stopwatchStart);
+    $('stopwatchDisplay').textContent = formatStopwatch(ms);
+}
+
+$('swStart').addEventListener('click', () => {
+    if (stopwatchRunning) {
+        stopwatchElapsed += Date.now()-stopwatchStart;
+        clearInterval(stopwatchInterval);
+        stopwatchRunning = false;
+        $('swStart').textContent = 'Resume';
+    } else {
+        stopwatchStart = Date.now();
+        stopwatchRunning = true;
+        $('swStart').textContent = 'Pause';
+        stopwatchInterval = setInterval(updateStopwatch,30);
+    }
+});
+
+$('swReset').addEventListener('click', () => {
+    clearInterval(stopwatchInterval);
+    stopwatchRunning = false;
+    stopwatchElapsed = 0;
+    $('swStart').textContent = 'Start';
+    $('stopwatchDisplay').textContent = '00:00.00';
+});
+
+// ==========================================
+// COUNTDOWN TIMER
+// ==========================================
+
+let timerInterval = null;
+let timerRemaining = 0;
+let timerEnd = 0;
+let timerRunning = false;
+
+function updateTimerDisplay() {
+    const m = Math.floor(timerRemaining/60);
+    const s = timerRemaining%60;
+
+    $('timerDisplay').textContent =
+        `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function updateTimer() {
+    timerRemaining = Math.max(0,Math.ceil((timerEnd-Date.now())/1000));
+
+    updateTimerDisplay();
+
+    if (timerRemaining <= 0) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerRunning = false;
+        $('timerStart').textContent = 'Start';
+        showToast('⏰ Countdown complete! Time is up!');
+
+        playTone(880,.5);
+        setTimeout(() => playTone(660,.5),600);
+    }
+}
+
+$('timerStart').addEventListener('click', () => {
+    if (timerRunning) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerRemaining = Math.max(0,Math.ceil((timerEnd-Date.now())/1000));
+        timerRunning = false;
+        $('timerStart').textContent = 'Resume';
+        return;
+    }
+
+    if (timerRemaining <= 0) {
+        const min = Number($('timerMinutes').value);
+        const sec = Number($('timerSeconds').value);
+
+        if (!Number.isInteger(min) || !Number.isInteger(sec) ||
+            min < 0 || min > 999 || sec < 0 || sec > 59 ||
+            min*60+sec <= 0) {
+            showToast('Enter valid minutes and seconds!');
+            return;
+        }
+
+        timerRemaining = min*60+sec;
+    }
+
+    timerEnd = Date.now()+timerRemaining*1000;
+    timerRunning = true;
+    $('timerStart').textContent = 'Pause';
+
+    updateTimer();
+    timerInterval = setInterval(updateTimer,250);
+});
+
+$('timerReset').addEventListener('click', () => {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerRunning = false;
+    timerRemaining = 0;
+    $('timerMinutes').value = '';
+    $('timerSeconds').value = '';
+    $('timerDisplay').textContent = '00:00';
+    $('timerStart').textContent = 'Start';
+});
+
+// ==========================================
+// QUOTE GENERATOR
+// ==========================================
+
+$('newQuote').addEventListener('click', () => {
+    const q = quotes[Math.floor(Math.random()*quotes.length)];
+
+    $('quote').textContent = `"${q[0]}"`;
+    $('quoteAuthor').textContent = '— '+q[1];
+});
+
+// ==========================================
+// LIGHT / DARK MODE
+// ==========================================
+
+if (settings.theme === 'light') {
+    document.body.classList.add('light');
+}
+
+function updateThemeIcon() {
+    $('themeBtn').textContent =
+        document.body.classList.contains('light') ? '🌙' : '☀️';
+}
+
+updateThemeIcon();
+
+$('themeBtn').addEventListener('click', () => {
+    document.body.classList.toggle('light');
+
+    settings.theme = document.body.classList.contains('light')
+        ? 'light' : 'dark';
+
+    localStorage.setItem('wakeSettings',JSON.stringify({
+        ...settings,
+        is24Hour,
+        soundEnabled
+    }));
+
+    updateThemeIcon();
+});
+
+// ==========================================
+// SOUND TOGGLE
+// ==========================================
+
+function updateSoundIcon() {
+    $('soundToggle').textContent = soundEnabled ? '🔊' : '🔇';
+}
+
+updateSoundIcon();
+
+$('soundToggle').addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+
+    if (!soundEnabled) stopSound();
+
+    saveSettings();
+    updateSoundIcon();
+
+    if (soundEnabled && ringingAlarm) {
+        playAlarmSound(ringingAlarm.sound);
+    }
+
+    showToast(soundEnabled ? 'Sound enabled!' : 'Sound muted!');
+});
+
+// ==========================================
+// TOAST NOTIFICATIONS
+// ==========================================
+
+let toastTimeout;
+
+function showToast(message) {
+    const toast = $('toast');
+
+    toast.textContent = message;
+    toast.classList.add('show');
+
+    clearTimeout(toastTimeout);
+
+    toastTimeout = setTimeout(() => {
+        toast.classList.remove('show');
+    },2800);
+}
+
+// ==========================================
+// INITIALIZE APP
+// ==========================================
+
+function initialize() {
+    updateClock();
+    renderAlarms();
+    renderHistory();
+    updateNextAlarm();
+
+    $('formatBtn').textContent = is24Hour
+        ? '24 HOUR FORMAT ↔' : '12 HOUR FORMAT ↔';
+
+    // Resume sound context on user interaction.
+    document.addEventListener('pointerdown', () => {
+        if (audioContext && audioContext.state === 'suspended') {
+            audioContext.resume();
+        }
+    }, {once:true});
+}
+
+initialize();
+
+// Live clock: every second.
+setInterval(() => {
+    updateClock();
+    checkAlarms();
+    updateNextAlarm();
+},1000);
+
+</script>
+
+</body>
+</html>
